@@ -90,7 +90,9 @@ npm run dev
 
 Open http://localhost:5173.
 
-The frontend calls `http://localhost:5000/api` (set in `Frontend/src/App.jsx`). If you change the backend port, update it there too.
+For auto-restart on file changes, use `npm run dev` in `Backend` instead of `npm start`.
+
+The frontend calls `http://localhost:5000/api` by default. To use a different backend address, copy `Frontend/.env.example` to `Frontend/.env` and set `VITE_API_URL`.
 
 ## Try it
 
@@ -107,11 +109,12 @@ The frontend calls `http://localhost:5000/api` (set in `Frontend/src/App.jsx`). 
 | GET | `/api/check/:username` | Is the username available? Response includes `source` (`bloom` or `db`), `falsePositive`, and the 7 bit positions checked |
 | POST | `/api/register` | Body `{ "username": "name" }`. Returns 201, 409 if taken, 400 if empty |
 | GET | `/api/stats` | Total checks, DB queries saved and made, false positives, filter size, fill % |
+| GET | `/api/bits?buckets=400` | The whole bit array squeezed into N cells (set-bit count per cell), used by the UI's bit map |
 
-Usernames are trimmed and lowercased.
+Usernames are trimmed and lowercased, then must be 3-20 characters of letters, numbers or `_`. Anything else returns 400. The UI checks the same rule and disables the buttons until the name is valid.
 
 ## Limitations
 
 - The filter and the stats are in memory and reset when the backend restarts. The filter is rebuilt from the database.
 - Bloom filters cannot delete items, so a removed user's name would still read as "maybe taken" until a restart.
-- There is no validation on username length or characters.
+- Usernames saved before validation was added (for example ones containing a space) stay in the database. They can still be found as "taken" only if the check passes the new rule.

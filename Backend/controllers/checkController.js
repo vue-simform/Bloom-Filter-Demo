@@ -1,11 +1,12 @@
 const User = require("../models/User");
 const { filter, stats } = require("../utils/bloomFilter");
+const { validateUsername } = require("../utils/validateUsername");
 
 // GET /api/check/:username
 exports.checkUsername = async (req, res) => {
   try {
-    const username = req.params.username.trim().toLowerCase();
-    if (!username) return res.status(400).json({ message: "Username is required" });
+    const { username, error } = validateUsername(req.params.username);
+    if (error) return res.status(400).json({ message: error });
 
     stats.totalChecks++;
     const bloom = filter.inspect(username);
@@ -24,6 +25,12 @@ exports.checkUsername = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// GET /api/bits?buckets=400  -> compact picture of the whole bit array
+exports.getBits = (req, res) => {
+  const buckets = Math.min(Math.max(parseInt(req.query.buckets, 10) || 400, 10), 2000);
+  res.json({ m: filter.m, buckets, counts: filter.bucketize(buckets) });
 };
 
 // GET /api/stats

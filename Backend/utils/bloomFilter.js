@@ -39,6 +39,16 @@ class BloomFilter {
     return this.positions(item).map((pos) => ({ position: pos, bit: this.bits[pos] }));
   }
 
+  // Squeeze the bit array into `buckets` cells, each holding how many of its
+  // bits are set. Lets the UI draw the whole filter without sending ~96k bits.
+  bucketize(buckets) {
+    const counts = new Array(buckets).fill(0);
+    for (let i = 0; i < this.m; i++) {
+      if (this.bits[i]) counts[Math.floor((i * buckets) / this.m)]++;
+    }
+    return counts;
+  }
+
   // Percentage of bits currently set to 1
   fillRatio() {
     let ones = 0;
